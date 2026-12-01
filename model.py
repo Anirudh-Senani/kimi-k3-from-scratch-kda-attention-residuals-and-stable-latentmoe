@@ -24,8 +24,30 @@ def short_conv(x, w):
 
     return y
 
-# Step 2 - kda_qkv (not yet solved)
-# TODO: implement
+# Step 2 - kda_qkv
+def kda_qkv(x, params):
+    """KDA projections: q,k = L2Norm(Swish(ShortConv(W x))), v = Swish(ShortConv(Wv x)).
+
+    params: dict with Wq (d,dk), Wk (d,dk), Wv (d,dv), cq (K,dk), ck (K,dk), cv (K,dv).
+    Returns (q, k, v).  L2Norm divides each row by sqrt(sum(row**2) + 1e-6).
+    """
+    # TODO: project -> short_conv -> swish, then L2-normalize q and k rows
+    q = project(x, params['Wq'], params['cq'])
+    k = project(x, params['Wk'], params['ck'])
+    v = project(x, params['Wv'], params['cv'], norm=False)
+
+    return q, k, v
+
+
+def project(x, w, c, norm=True, eps=1e-6):
+    proj = short_conv(x @ w, c)
+    proj = torch.sigmoid(proj) * proj
+    
+    if norm:
+        proj_norm = torch.sqrt((proj**2).sum(dim=-1, keepdim=True) + eps)
+        proj /= proj_norm
+
+    return proj
 
 # Step 3 - kda_gates (not yet solved)
 # TODO: implement
