@@ -62,8 +62,14 @@ def kda_gates(x, params):
 
     return beta, z
 
-# Step 4 - lower_bounded_decay (not yet solved)
-# TODO: implement
+# Step 4 - lower_bounded_decay
+def lower_bounded_decay(z, A, g_min=-5.0):
+    """alpha = exp(g_min * sigmoid(exp(A) * z)), each entry in [exp(g_min), 1).
+
+    z: (T, dk) decay logits.  A: scalar per-head log-scale.
+    """
+    # TODO
+    return torch.exp(g_min * torch.sigmoid(torch.exp(torch.tensor(A)) * z))
 
 # Step 5 - kda_state_update (not yet solved)
 # TODO: implement
