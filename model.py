@@ -71,8 +71,18 @@ def lower_bounded_decay(z, A, g_min=-5.0):
     # TODO
     return torch.exp(g_min * torch.sigmoid(torch.exp(torch.tensor(A)) * z))
 
-# Step 5 - kda_state_update (not yet solved)
-# TODO: implement
+# Step 5 - kda_state_update
+def kda_state_update(S, k, v, alpha, beta):
+    """One KDA step: (I - beta k k^T) @ diag(alpha) @ S + beta * outer(k, v).
+
+    S: (dk, dv).  k: (dk,).  v: (dv,).  alpha: (dk,).  beta: scalar.
+    """
+    # TODO: decay, then delta-rule erase, then write
+    decay = alpha[:, None] * S
+    erase = beta * torch.outer(k, k @ decay)
+    write = beta * torch.outer(k, v)
+
+    return  decay - erase + write
 
 # Step 6 - kda_recurrence (not yet solved)
 # TODO: implement
